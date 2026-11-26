@@ -41,7 +41,7 @@ public class AIController : MonoBehaviour
     [SerializeField] float reloadSpeed = 3f;
     private float reloadTimer;
     [SerializeField] int ammo = 6;
-    [SerializeField] float bulletSpeed = 5f;
+    // [SerializeField] float bulletSpeed = 5f;
     [SerializeField] float bulletCooldown = 0f;
     [SerializeField] float detectionRange;
     private float timeSincePlrLastSeen = 0f;
@@ -60,6 +60,7 @@ public class AIController : MonoBehaviour
     private Coroutine activeCoroutine;
     private int strafingDirection; // 0 is right, 1 is left
     private bool strafingWithoutLOS = false;
+    private List<Vector3> coverPoints = new List<Vector3>();
 
     private void Start()
     {
@@ -91,32 +92,29 @@ public class AIController : MonoBehaviour
             case EnemyState.Attacking:
                 if (!isCloseToObject(player, detectionRange))
                 {
-                    Debug.Log("Far away from player, switching to roaming");
+                    // Debug.Log("Far away from player, switching to roaming");
                     state = EnemyState.Roaming;
                     break;
                 }
                 if (HasLOS(player))
                 {
-                   
+                    Debug.DrawLine(transform.position, player.position, Color.blue);
+                    strafingWithoutLOS = false;
                     timeSincePlrLastSeen = 0f;
                     Vector3 direction = (player.position - transform.position).normalized;
                     transform.rotation = Quaternion.LookRotation(direction);
                     if (!isStrafing)
                     {
                         isStrafing = true;
-                        strafingWithoutLOS = false;
                         strafingDirection = Random.Range(0, 2); // choose a direction to strafe in, 0 is right, left is 1. Also it has to be 2 because unity is NOT INCLUSIVE # not cool
                         float strafeDuration = Random.Range(strafeMinTime, strafeMaxTime);
                         if (strafingDirection == 0)
                         {
-                            strafeDuration = 1;
-                          activeCoroutine = StartCoroutine(Strafe(transform.right, strafeDuration));
+                            activeCoroutine = StartCoroutine(Strafe(transform.right, strafeDuration));
                         }
                         else
                         {
-                            strafeDuration = 0.1f;
-                          activeCoroutine = StartCoroutine(Strafe(-transform.right, strafeDuration));
-
+                            activeCoroutine = StartCoroutine(Strafe(-transform.right, strafeDuration));
                         }
                     }
 
@@ -131,17 +129,17 @@ public class AIController : MonoBehaviour
                      
                         ShootPlayer(direction);
 
-                        bulletCooldown = 1.5f; // reset cooldown
+                        bulletCooldown = 0.75f; // reset cooldown
 
                     }
                 }
                 else
                 {
+                    Debug.DrawLine(transform.position, player.position, Color.red);
                     if (isStrafing && !strafingWithoutLOS)
                     {
-                        Debug.Log("Jiggle peeking");
-                        StopCoroutine(activeCoroutine);
                         strafingWithoutLOS = true;
+                        StopCoroutine(activeCoroutine);
                         if(strafingDirection == 0)
                         {
                             float strafeDuration = Random.Range(strafeMinTime, strafeMaxTime);
@@ -167,37 +165,52 @@ public class AIController : MonoBehaviour
                         timeSincePlrLastSeen += Time.deltaTime;
                     }
                 }
-                    break;
+                break;
             case EnemyState.MovingToCover:
+                StopCoroutine(activeCoroutine);
+                isStrafing = false;
                 if (Cover != Vector3.zero)
                 {
                     if (isCloseToObject(Cover, radiusOfSatisfaction))
                     {
-                        Debug.Log("Close to cover, no longer moving");
-
+                        // Debug.Log("Close to cover, no longer moving");
+                        
                         state = EnemyState.InCover;
                     }
                     else
                     {
-                        Debug.Log("Moving to cover");
                         Move(Cover);
                     }
                 }
                 else
                 {
                     float angle = 0;
-                    Debug.Log("No cover, finding areas around with cover");
+                    // Debug.Log("No cover, finding areas around with cover");
                     for (int i = 0; i < 12; i++) // Check for cover within a radius of the AI. The for loop checks multiple spots within that radius around the AI
                     {
-
-                        Debug.Log("Im the for loop that fr runs ong");
-                        Cover = CheckForCover(14f, angle);
-                        if(Cover != Vector3.zero) // found cover so break the loop
+                        // Debug.Log("Im the for loop that fr runs ong");
+                        Vector3 coverIteration = CheckForCover(5f, angle);
+                        if (coverIteration != Vector3.zero) // found cover, so add to the list
                         {
-                            break;
+                            coverPoints.Add(coverIteration);
                         }
                         angle += 30; // Add 30 degrees to the angle
                     }
+
+                    Vector3 bestCover = Vector3.zero;
+                    float closestDistance = 999f;
+                    foreach (Vector3 cover in coverPoints)
+                    {
+                        Vector3 direction = cover - player.position;
+                        if (direction.magnitude < closestDistance)
+                        {
+                            bestCover = cover;
+                            closestDistance = direction.magnitude;
+                        }
+                    }
+                    Cover = bestCover;
+                    coverPoints.Clear();
+
                     if (Cover == Vector3.zero)
                     {
                         RunAway(10);
@@ -218,14 +231,13 @@ public class AIController : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("Switching to attack state");
+                    // Debug.Log("Switching to attack state");
                     currentAmmo = ammo;
                     reloadTimer = reloadSpeed;
-                    state = EnemyState.Attacking;
+                    state = EnemyState.Roaming;
                     Cover = Vector3.zero;
                 }
                 break;
-
 
         }
     }
@@ -248,7 +260,7 @@ public class AIController : MonoBehaviour
         Vector3 targetPos = (direction * distance) + transform.position;
         targetPos.y = transform.position.y; // prevent the AI from moving up/down
         Move(targetPos);
-
+        Debug.Log("Running away");
     
     }
 
@@ -258,7 +270,6 @@ public class AIController : MonoBehaviour
         {
             currentAmmo -= 1;
             GameObject newBullet = Instantiate(bulletPrefab, transform.position, transform.rotation);
-            newBullet.transform.position += direction * bulletSpeed;
         }
         else
         {
@@ -268,23 +279,30 @@ public class AIController : MonoBehaviour
     private Vector3 CheckForCover(float radius, float angle)
     {
 
-
         Vector3 Cover = GetPointOnCircumference(angle, radius);
-        Debug.Log("Current cover:" + Cover);
+        // Debug.Log("Current cover:" + Cover);
         RaycastHit hit;
-        Vector3 directionToTarget = (player.transform.position - Cover);
+        // Vector3 directionToTarget = (player.transform.position - Cover);
 
-        if(Physics.Raycast(Cover, directionToTarget, out hit, 50f))
+        if(Physics.Linecast(Cover, player.position, out hit))
         {
             if (hit.collider.CompareTag("Player"))
             {
                 return Vector3.zero; // No cover found, keep moving
             }
-            else 
+            else
             {
-               if(isPlrCLoseToObject(Cover, 50f))
+                if (Physics.Linecast(Cover, transform.position, out hit))
                 {
-                    return Cover;
+                    if (hit.collider.CompareTag("Obstacle"))
+                    {
+                        return Vector3.zero; // Cover isn't within enemy LoS
+                    }
+                    else
+                    {
+                        // Debug.Log("Valid Cover: " + Cover);
+                        return Cover;
+                    }
                 }
             }
         }
@@ -324,7 +342,7 @@ public class AIController : MonoBehaviour
     private bool isPlrCLoseToObject(Vector3 position, float range)
     {
         Vector3 DistanceVector = position - player.position;
-        if (DistanceVector.magnitude < range)
+        if (DistanceVector.magnitude <= range)
         {
             return true;
         }
@@ -360,7 +378,6 @@ public class AIController : MonoBehaviour
                 }
             }
         }
-     
 
         return false;
     }
