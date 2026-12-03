@@ -101,10 +101,11 @@ public class playerShootingScript : MonoBehaviour
 
     public void OnReload(InputAction.CallbackContext context)
     {
+        // Directly on press, succeeds under certain conditions
         if (context.started && ammoHeld < maxAmmo && !reloading)
         {
             reloading = true;
-            gunObject.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.red);
+            gunObject.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.red); // Indicator
         }
     }
 
@@ -118,31 +119,13 @@ public class playerShootingScript : MonoBehaviour
         bullet.GetComponent<bulletMovement>().enemyTracked = locked;
     }
 
-    private void Reload()
-    {
-        // If you spent enough time, set the flag
-        if (timeSpentReloading > reloadSpeed)
-        {
-            reloading = false;
-            timeSpentReloading = 0f;
-            ammoHeld = maxAmmo;
-            ammoText.text = "Ammo: " + ammoHeld;
-            gunObject.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.grey);
-        }
-        // Otherwise, keep adding time
-        else
-        {
-            timeSpentReloading += Time.deltaTime;
-        }
-    }
-
     private void StartLocking()
     {
         // If you spent enough time, set the flag
         if (timeSpentLocking > timeToLock)
         {
             locked = true;
-            enemy.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.red);
+            enemy.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.red); // Red = Marked
         }
         // Otherwise, keep adding time
         else
@@ -157,7 +140,7 @@ public class playerShootingScript : MonoBehaviour
         if (timeSpentLingering > lockLinger)
         {
             locked = false;
-            enemy.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.grey);
+            enemy.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.grey); // Reset color
             timeSpentLingering = 0f;
         }
         else
@@ -172,6 +155,23 @@ public class playerShootingScript : MonoBehaviour
         if (timeBetweenShots > (1 / (firingDelay / 60)))
         {
             firingLocked = false;
+        }
+    }
+
+    // Similar again, but with even, even more parameters
+    private void Reload()
+    {
+        if (timeSpentReloading > reloadSpeed)
+        {
+            reloading = false;
+            timeSpentReloading = 0f;
+            ammoHeld = maxAmmo;
+            ammoText.text = "Ammo: " + ammoHeld;
+            gunObject.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.grey); // Reset color
+        }
+        else
+        {
+            timeSpentReloading += Time.deltaTime;
         }
     }
 

@@ -106,11 +106,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   myTransform: {fileID: 542471222666037159}
-  bulletSpeed: 40
+  bulletSpeed: 35
+  trackingBulletSpeed: 60
   curveSpeed: 0.1
   initialCurveFactor: 0.35
-  viewDistance: 27
-  viewAngle: 75
+  enemyTracked: 0
 --- !u!135 &-2597094315087374079
 SphereCollider:
   m_ObjectHideFlags: 0

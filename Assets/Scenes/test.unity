@@ -302,7 +302,7 @@ Rigidbody:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 151076761}
   serializedVersion: 5
-  m_Mass: 5
+  m_Mass: 1
   m_LinearDamping: 0.88
   m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
@@ -333,16 +333,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b8a58da381fb924cb6ff5ce596b3112, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  moveSpeed: 16
-  jumpForce: 75
-  groundCheckDistance: 0.15
+  maxSpeed: 16
+  groundForce: 200
+  airForce: 40
+  groundCheckDistance: 0.2
   groundAngleThreshhold: 45
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
-  fallGravityMultiplier: 5
-  lowJumpMultiplier: 3
-  riseGravityMultiplier: 1.8
+  groundDamping: 10
+  airDamping: 1
+  jumpForce: 20
+  maxJumpSpeed: 20
+  highJumpGravity: 3.2
+  gravityMultiplier: 5
 --- !u!136 &151076765
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -481,10 +485,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.8
-  m_Height: 1
+  m_Radius: 0.55
+  m_Height: 1.9
   m_Direction: 1
-  m_Center: {x: 0, y: 0.05, z: 0}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &151076771
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -878,7 +882,7 @@ GameObject:
   - component: {fileID: 338791672}
   - component: {fileID: 338791671}
   - component: {fileID: 338791670}
-  m_Layer: 3
+  m_Layer: 0
   m_Name: Slope 2
   m_TagString: Obstacle
   m_Icon: {fileID: 0}
@@ -973,7 +977,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.2588186, y: -0, z: -0, w: 0.96592593}
   m_LocalPosition: {x: -9.76345, y: 5.654093, z: -4.580254}
-  m_LocalScale: {x: 8.0461, y: 5.8106, z: 1}
+  m_LocalScale: {x: 8.0461, y: 11.6212, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1885,7 +1889,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.4999996, y: -0, z: -0, w: 0.8660257}
   m_LocalPosition: {x: -9.76345, y: 4.9579496, z: 6.2139764}
-  m_LocalScale: {x: 8.0461, y: 5.8106, z: 1}
+  m_LocalScale: {x: 8.0461, y: 11.6212, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2346,13 +2350,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1265307916}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.38348946, y: 0, z: 0, w: 0.9235453}
+  m_LocalRotation: {x: 0.3934606, y: 0, z: 0, w: 0.9193415}
   m_LocalPosition: {x: -19.76345, y: 5.654093, z: -4.580254}
-  m_LocalScale: {x: 8.0461, y: 5.8106, z: 1}
+  m_LocalScale: {x: 8.0461, y: 11.6212, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 45.1, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 46.34, y: 0, z: 0}
 --- !u!1 &1589459484
 GameObject:
   m_ObjectHideFlags: 0
@@ -3092,8 +3096,8 @@ MonoBehaviour:
   mouseSensitivity: 20
   minY: -80
   maxY: 80
-  firstPersonOffset: {x: 0, y: 1.3, z: 0.4}
-  gunOffset: {x: 0.32, y: -1.4, z: 0.25}
+  firstPersonOffset: {x: 0, y: 1.3, z: 0}
+  gunOffset: {x: 0.32, y: -1.4, z: 0.6}
   cameraTransitionSpeed: 200
   playerBody: {fileID: 151076768}
   gunBody: {fileID: 1589459485}

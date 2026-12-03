@@ -27,13 +27,13 @@ public class playerHealthScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (inCombat)
+        if (inCombat) // Basic combat timer, activating once the player takes damage
         {
             CombatTimer();
         }
         else
         {
-            if (actualHP < maxHP)
+            if (actualHP < maxHP) // Stops running once you're full health
             {
                 PassiveHealing();
             }
@@ -42,12 +42,11 @@ public class playerHealthScript : MonoBehaviour
 
     private void CombatTimer()
     {
-        // If you spent enough time, set the flag
+        // passiveHealTimer is time it takes until player is considered no longer "in combat"
         if (timeSinceLastHit > passiveHealTimer)
         {
             inCombat = false;
         }
-        // Otherwise, keep adding time
         else
         {
             timeSinceLastHit += Time.deltaTime;
@@ -56,18 +55,17 @@ public class playerHealthScript : MonoBehaviour
 
     private void PassiveHealing()
     {
-        // If you spent enough time, set the flag
+        // Heal an amount in specified intervals, rather than continuously
         if (timeBetweenHeals > healingInterval)
         {
             actualHP += healPerInterval;
-            if (actualHP > maxHP)
+            if (actualHP > maxHP) // No overhealing
             {
                 actualHP = maxHP;
             }
             healthText.text = "HP: " + actualHP;
             timeBetweenHeals = 0f;
         }
-        // Otherwise, keep adding time
         else
         {
             timeBetweenHeals += Time.deltaTime;
@@ -76,27 +74,27 @@ public class playerHealthScript : MonoBehaviour
 
     private void OnTriggerEnter(Collider collision)
     {
-        if (collision.gameObject.tag == "Enemy Bullet")
+        if (collision.gameObject.tag == "Enemy Bullet") // Bullet tag = Take damage
         {
             Destroy(collision.gameObject);
             actualHP -= bulletDamage;
-            if (actualHP <= 0)
+            if (actualHP <= 0) // Check for death only when damage is taken
             {
                 Destroy(gameObject);
             }
-            healthText.text = "HP: " + actualHP;
-            inCombat = true;
-            timeSinceLastHit = 0f;
+            healthText.text = "HP: " + actualHP; // Only update when health changes
+            inCombat = true; // Taking damage = In combat (for the sake of passive healing)
+            timeSinceLastHit = 0f; 
         }
-        if (collision.gameObject.tag == "Health Item")
+        if (collision.gameObject.tag == "Health Item") // Health tag = Heal damage
         {
             Destroy(collision.gameObject);
             actualHP += healthPackHeal;
-            if (actualHP > maxHP)
+            if (actualHP > maxHP) // No overhealing
             {
                 actualHP = maxHP;
             }
-            healthText.text = "HP: " + actualHP;
+            healthText.text = "HP: " + actualHP; // Only update when health changes
         }
     }
 }

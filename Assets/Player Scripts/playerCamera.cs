@@ -13,13 +13,13 @@ public class playerCamera : MonoBehaviour
     private float xRotation = 0f;
     private Vector2 lookInput;
 
-    [Header("Toggle Viewpoint")]
+    [Header("Gun stuff")]
     [SerializeField] private Vector3 firstPersonOffset;
     [SerializeField] private Vector3 gunOffset;
-    [SerializeField] private float cameraTransitionSpeed = 8f;
+    [SerializeField] private float cameraTransitionSpeed;
     private Vector3 currentOffset;
 
-
+    [Header("Transforms")]
     [SerializeField] private Transform playerBody;
     [SerializeField] private Transform gunBody;
 

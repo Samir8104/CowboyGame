@@ -5,21 +5,27 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(Rigidbody))]
 public class playerMovementScript : MonoBehaviour
 {
-    [Header("Basic Initialization Stuff")]
-    [SerializeField] private float moveSpeed = 8f;
-    [SerializeField] private float jumpForce = 5f;
-    [SerializeField] private float groundCheckDistance = 0.15f;
-    [SerializeField] private float groundAngleThreshhold = 45f;
+    [Header("Basic Initialization Parameters")]
+    [SerializeField] private float maxSpeed;
+    [SerializeField] private float groundForce;
+    [SerializeField] private float airForce;
+    [SerializeField] private float groundCheckDistance;
+    [SerializeField] private float groundAngleThreshhold;
     [SerializeField] private LayerMask groundLayer;
 
+    [Header("Jump Related Parameters")]
+    [SerializeField] private float groundDamping;
+    [SerializeField] private float airDamping;
+    [SerializeField] private float jumpForce;
+    [SerializeField] private float maxJumpSpeed;
+    [SerializeField] private float highJumpGravity;
+    [SerializeField] private float gravityMultiplier;
 
-    [SerializeField] private float fallGravityMultiplier = 5f;
-    [SerializeField] private float lowJumpMultiplier = 3f;
-    [SerializeField] private float riseGravityMultiplier = 2.2f;
-
-    private Rigidbody rb;
+    private CapsuleCollider[] cols;
     private CapsuleCollider col;
+    private Rigidbody rb;
     private Vector2 moveInput;
+    private Vector3 move;
     private Camera playerCamera;
     private RaycastHit hit;
 
@@ -32,12 +38,14 @@ public class playerMovementScript : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
-        col = GetComponent<CapsuleCollider>();
+        cols = GetComponents<CapsuleCollider>();
+        col = cols[0];
         playerCamera = Camera.main;
     }
 
     void Update()
     {
+        move = transform.right * moveInput.x + transform.forward * moveInput.y;
         CheckGround();
         if (jumpQueued && isGrounded)
         {
@@ -48,8 +56,13 @@ public class playerMovementScript : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Adjust damping so grounded movement isn't slippery, but gravity isn't messy
+        rb.linearDamping = isGrounded ? groundDamping : airDamping;
         Move();
-        BetterJumpFeel();
+        if (!isGrounded)
+        {
+            BetterJumpFeel();
+        }
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -73,63 +86,74 @@ public class playerMovementScript : MonoBehaviour
 
     private void Move()
     {
-        Vector3 move = transform.right * moveInput.x + transform.forward * moveInput.y;
-        Vector3 desired = move * moveSpeed;
+        // Assume use of gravity
+        rb.useGravity = true;
 
-        if (isSloped)
+        if (isGrounded) // Grounded, meaning the player can Jump
         {
-            if (isGrounded)
+            if (isSloped) // Angled, but still jumpable
             {
-                desired = Vector3.ProjectOnPlane(desired, hit.normal).normalized * moveSpeed;
+                // Disabling gravity prevents sliding down without moving
+                // Only disabled for this specific case
                 rb.useGravity = false;
-                rb.linearVelocity = desired;
+                // Project movement to be parallel to the slope
+                move = Vector3.ProjectOnPlane(move, hit.normal).normalized;
             }
-            else
-            {
-                rb.linearVelocity = new Vector3(desired.x, Mathf.Min(rb.linearVelocity.y, -9f), desired.z);
-                rb.useGravity = true;
-            }  
+            // Accelerate in desired direction using Grounded force
+            rb.AddForce(move * groundForce, ForceMode.Acceleration);
         }
-        else
+        else // Airborne, no jumping
         {
-            rb.linearVelocity = new Vector3(desired.x, rb.linearVelocity.y, desired.z);
-            rb.useGravity = true;
+            // Same accleration, but using Airborne force
+            rb.AddForce(move * airForce, ForceMode.Acceleration);
         }
-            
+
+        // Prevent the force from exceeding the max speed
+        Vector3 flatVel = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
+        if (flatVel.magnitude > maxSpeed)
+        {
+            Vector3 clampedVel = flatVel.normalized * maxSpeed;
+            rb.linearVelocity = new Vector3(clampedVel.x, rb.linearVelocity.y, clampedVel.z);
+        }
     }
 
     private void Jump()
     {
-        rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+
+        // Clamp the jump speed for slopes
+        Vector3 flatVel = new Vector3(0f, rb.linearVelocity.y, 0f);
+        if (flatVel.magnitude > maxJumpSpeed)
+        {
+            Vector3 clampedVel = flatVel.normalized * maxSpeed;
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, clampedVel.y, rb.linearVelocity.z);
+        }
     }
 
     private void CheckGround()
     {
+        // From the center to the bottom + check distance, radius smaller than frictionless collider
         Vector3 origin = col.bounds.center;
-        float radius = col.radius * 1.05f;
-        float castDist = (col.bounds.extents.y - radius) + groundCheckDistance;
-        if (Physics.SphereCast(origin, radius, Vector3.down, out hit, castDist, groundLayer))
+        float castRadius = col.radius * 1.05f;
+        float castDist = (col.bounds.extents.y - col.radius) + groundCheckDistance;
+        
+        if (Physics.SphereCast(origin, castRadius, Vector3.down, out hit, castDist, groundLayer))
         {
             float angle = Vector3.Angle(hit.normal, Vector3.up);
             if (angle <= groundAngleThreshhold)
             {
-                isGrounded = true;
+                isGrounded = true; // Within threshold = Grounded
+                if (angle != 0f) // Any amount of angle = Sloped
+                {
+                    isSloped = true;
+                }
             }
             else
             {
                 isGrounded = false;
             }
-            if (angle != 0f)
-            {
-                isSloped = true;
-            }
-            else
-            {
-                isSloped = false;
-            }
         }
-        else
+        else // No valid hit = Airborne
         {
             isGrounded = false;
             isSloped = false;
@@ -140,13 +164,14 @@ public class playerMovementScript : MonoBehaviour
     private void BetterJumpFeel()
     {
         float yVel = rb.linearVelocity.y;
-        if (yVel < 0f)
+        if (yVel < 0f) // If you're falling, just apply normal gravity
         {
-            rb.AddForce(Physics.gravity * (fallGravityMultiplier - 1f), ForceMode.Acceleration);
+            rb.AddForce(Physics.gravity * (gravityMultiplier - 1f), ForceMode.Acceleration);
         }
-        else if (yVel > 0f)
+        else if (yVel > 0f) // If you're rising from jumping, holding space decreases your gravity
         {
-            float mult = jumpHeld ? riseGravityMultiplier : lowJumpMultiplier;
+            // bool condition ? valueIfTrue : valueIfFalse
+            float mult = jumpHeld ? highJumpGravity : gravityMultiplier;
             rb.AddForce(Physics.gravity * (mult - 1f), ForceMode.Acceleration);
         }
     }

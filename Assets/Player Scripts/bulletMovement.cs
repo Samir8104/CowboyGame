@@ -6,6 +6,7 @@ public class bulletMovement : MonoBehaviour
 {
     [SerializeField] private Transform myTransform;
     [SerializeField] private float bulletSpeed;
+    [SerializeField] private float trackingBulletSpeed;
     [SerializeField] private float curveSpeed;
     [SerializeField] private float initialCurveFactor;
 
@@ -29,9 +30,10 @@ public class bulletMovement : MonoBehaviour
         {
             // Sets target position if enemy exists and checks for initial LoS
             enemy = GameObject.FindWithTag("Enemy");
+            // enemyTracked is manually set to true from playerShootingScript if a lock-on was successful
             if (enemyTracked)
             {
-                // If LoS passes, start timer to bend
+                // Start a timer for 0.1 seconds
                 StartCoroutine(BeginBending(0.1f));
             }
         }
@@ -48,25 +50,25 @@ public class bulletMovement : MonoBehaviour
             if (bending == true)
             {
                 KinematicArrive();
-            }
-            // Continue forward while timer passes
-            else
-            {
-                Move();
+                return;
             }
         }
-        // If initial check didn't pass, move without rotating
-        else
-        {
-            Move();
-        }
+        // If initial check didn't pass, or you haven't started bending, just go forward
+        Move();
     }
 
     private void Move()
     {
         // Basic moving forward method
         Vector3 newPosition = myTransform.position;
-        newPosition += myTransform.forward * bulletSpeed * Time.deltaTime;
+        if (!bending)
+        {
+            newPosition += myTransform.forward * bulletSpeed * Time.deltaTime;
+        }
+        else // Bullets go faster when actively bending
+        {
+            newPosition += myTransform.forward * trackingBulletSpeed * Time.deltaTime;
+        }
         myTransform.position = newPosition;
     }
 
@@ -113,7 +115,7 @@ public class bulletMovement : MonoBehaviour
         myTransform.rotation = Quaternion.Lerp(myTransform.rotation, targetRotation, initialCurveFactor);
 
         Vector3 newPosition = myTransform.position;
-        newPosition += myTransform.forward * bulletSpeed * Time.deltaTime;
+        newPosition += myTransform.forward * trackingBulletSpeed * Time.deltaTime;
         myTransform.position = newPosition;
     }
 
