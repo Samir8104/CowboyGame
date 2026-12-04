@@ -72,19 +72,23 @@ public class playerHealthScript : MonoBehaviour
         }
     }
 
+    public void TakeDamage()
+    {
+        actualHP -= bulletDamage;
+        if (actualHP <= 0) // Check for death only when damage is taken
+        {
+            Destroy(gameObject);
+        }
+        healthText.text = "HP: " + actualHP; // Only update when health changes
+        inCombat = true; // Taking damage = In combat (for the sake of passive healing)
+        timeSinceLastHit = 0f;
+    }
+
     private void OnTriggerEnter(Collider collision)
     {
         if (collision.gameObject.tag == "Enemy Bullet") // Bullet tag = Take damage
         {
             Destroy(collision.gameObject);
-            actualHP -= bulletDamage;
-            if (actualHP <= 0) // Check for death only when damage is taken
-            {
-                Destroy(gameObject);
-            }
-            healthText.text = "HP: " + actualHP; // Only update when health changes
-            inCombat = true; // Taking damage = In combat (for the sake of passive healing)
-            timeSinceLastHit = 0f; 
         }
         if (collision.gameObject.tag == "Health Item") // Health tag = Heal damage
         {

@@ -108,8 +108,9 @@ MonoBehaviour:
   myTransform: {fileID: 542471222666037159}
   bulletSpeed: 35
   trackingBulletSpeed: 60
-  curveSpeed: 0.1
+  curveSpeed: 0.17
   initialCurveFactor: 0.35
+  damage: 5
   enemyTracked: 0
 --- !u!135 &-2597094315087374079
 SphereCollider:

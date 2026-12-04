@@ -18,6 +18,16 @@ public class AIBullet : MonoBehaviour
 
         Quaternion targetRotation = Quaternion.LookRotation(towardsTarget);
         transform.rotation = targetRotation;
+
+        RaycastHit hit;
+        if (Physics.Linecast(transform.position, targetPosition, out hit))
+        {
+            if (hit.collider.gameObject.tag == "Player")
+            {
+                hit.collider.gameObject.GetComponent<playerHealthScript>().TakeDamage();
+            }
+        }
+
     }
 
     void Update()

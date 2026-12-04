@@ -9,6 +9,7 @@ public class bulletMovement : MonoBehaviour
     [SerializeField] private float trackingBulletSpeed;
     [SerializeField] private float curveSpeed;
     [SerializeField] private float initialCurveFactor;
+    [SerializeField] private float damage;
 
     private Vector3 targetPosition;
     private bool bending;
@@ -42,10 +43,10 @@ public class bulletMovement : MonoBehaviour
     void Update()
     {
         // If the initial flag was true, enemy must exist within LoS
-        if (enemyTracked)
+        if (enemyTracked && enemy)
         {
             // Continue tracking enemy position every frame
-            targetPosition = enemy.transform.position;
+            targetPosition = enemy.transform.position + 1.5f * Vector3.up;
             // If the timer passed, start bending towards enemy
             if (bending == true)
             {
@@ -95,6 +96,11 @@ public class bulletMovement : MonoBehaviour
         if (collision.gameObject.tag == "Enemy")
         {
             // If it's an enemy, do something before deleting
+            collision.gameObject.GetComponent<AIController>().HP -= damage;
+            if (collision.gameObject.GetComponent<AIController>().HP < 0)
+            {
+                Destroy(collision.gameObject);
+            }
             Destroy(gameObject);
         }
     }

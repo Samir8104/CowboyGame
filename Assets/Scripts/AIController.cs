@@ -50,6 +50,7 @@ public class AIController : MonoBehaviour
     [SerializeField] float strafeMinTime = 1f;
     [SerializeField] float strafeMaxTime = 3f;
     [SerializeField] float strafeSpeed = 0.2f;
+    [SerializeField] public float HP;
 
     [Header("Avoidance Settings")]
     [SerializeField] LayerMask obstacleLayer;

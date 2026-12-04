@@ -125,7 +125,10 @@ public class playerShootingScript : MonoBehaviour
         if (timeSpentLocking > timeToLock)
         {
             locked = true;
-            enemy.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.red); // Red = Marked
+            Material mat = enemy.GetComponentInChildren<Renderer>().material;
+            mat.SetColor("_BaseColor", Color.red);
+            mat.EnableKeyword("_EMISSION");
+            mat.SetColor("_Emission", Color.red * 0.5f);
         }
         // Otherwise, keep adding time
         else
@@ -140,7 +143,9 @@ public class playerShootingScript : MonoBehaviour
         if (timeSpentLingering > lockLinger)
         {
             locked = false;
-            enemy.GetComponent<Renderer>().material.SetColor("_BaseColor", Color.grey); // Reset color
+            Material mat = enemy.GetComponentInChildren<Renderer>().material;
+            mat.SetColor("_BaseColor", Color.white);
+            mat.DisableKeyword("_EMISSION");
             timeSpentLingering = 0f;
         }
         else
