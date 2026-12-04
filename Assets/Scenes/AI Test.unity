@@ -511,7 +511,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.495
+      value: 0.217
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
       propertyPath: m_LocalPosition.z
@@ -846,11 +846,11 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: 09392ca33b52949448dbcdb66bd8db85, type: 2}
     - target: {fileID: 5866666021909216657, guid: 481ef548cf077834683961e747198919, type: 3}
-      propertyPath: m_ApplyRootMotion
+      propertyPath: m_CullingMode
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 481ef548cf077834683961e747198919, type: 3}
-      propertyPath: m_CullingMode
+      propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1585,9 +1585,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.67920387
-  m_Height: 2.1048126
+  m_Height: 1.8530836
   m_Direction: 1
-  m_Center: {x: 0.006107699, y: 0.9543793, z: 3.442668e-15}
+  m_Center: {x: 0.006107699, y: 1.0802438, z: 1.0547212e-16}
 --- !u!54 &2108005062
 Rigidbody:
   m_ObjectHideFlags: 0
