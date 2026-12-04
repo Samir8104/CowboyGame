@@ -545,6 +545,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3358830371432023717, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
       propertyPath: m_Name
       value: AICowboy
@@ -555,7 +559,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1183680297}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
       insertIndex: -1
@@ -566,7 +573,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2108005062}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2108005063}
   m_SourcePrefab: {fileID: 100100000, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
+--- !u!4 &747222232 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c393291c583b8d64394db8865a1d49ec, type: 3}
+  m_PrefabInstance: {fileID: 747222231}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &981579735
 GameObject:
   m_ObjectHideFlags: 0
@@ -758,6 +773,101 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+--- !u!1001 &1183680295
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 747222232}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.86181176
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.86181176
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.86181176
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.024767928
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.2004961
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.13509989
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_Name
+      value: Cowboy Visual
+      objectReference: {fileID: 0}
+    - target: {fileID: 2868346006032469143, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 412f632238dab2d498bb9b38506d0b0c, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 09392ca33b52949448dbcdb66bd8db85, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 481ef548cf077834683961e747198919, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 481ef548cf077834683961e747198919, type: 3}
+--- !u!95 &1183680296 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 481ef548cf077834683961e747198919, type: 3}
+  m_PrefabInstance: {fileID: 1183680295}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1183680297 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 481ef548cf077834683961e747198919, type: 3}
+  m_PrefabInstance: {fileID: 1183680295}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1307522952
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1505,6 +1615,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
+--- !u!114 &2108005063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108005057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d639fba2c998e80438b73c0f46510d71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CowboyAnimations
+  animator: {fileID: 1183680296}
 --- !u!1001 &1225264977823231284
 PrefabInstance:
   m_ObjectHideFlags: 0

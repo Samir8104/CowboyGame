@@ -23,6 +23,7 @@ public class AIController : MonoBehaviour
         Died
     }
     private Rigidbody rb;
+    private CowboyAnimations cowboyAnimations;
     public EnemyState state;
     [SerializeField] GameObject bulletPrefab;
     Vector3 Cover = Vector3.zero;
@@ -68,6 +69,7 @@ public class AIController : MonoBehaviour
         currentAmmo = ammo;
         state = EnemyState.Roaming;
         rb = GetComponent<Rigidbody>();
+        cowboyAnimations = GetComponent<CowboyAnimations>();
     }
     // Update is called once per frame
     void FixedUpdate()
@@ -247,7 +249,7 @@ public class AIController : MonoBehaviour
         while(elasped < duration)
         {
             elasped += Time.deltaTime;
-            rb.MovePosition(rb.position + direction * strafeSpeed * Time.fixedDeltaTime);
+            MoveInDirection(direction * strafeSpeed);
             yield return null;
         }
         // finished moving, reset ze BOOL!
@@ -392,7 +394,7 @@ public class AIController : MonoBehaviour
             rb.MoveRotation(Quaternion.Slerp(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime));
         }
 
-        rb.MovePosition(rb.position + transform.forward * moveSpeed * Time.fixedDeltaTime);
+        MoveInDirection(transform.forward * moveSpeed);
     }
     private void Move(Transform target) 
     {
@@ -406,7 +408,17 @@ public class AIController : MonoBehaviour
 
         }
 
-        rb.MovePosition(rb.position + transform.forward * moveSpeed * Time.fixedDeltaTime);
+        MoveInDirection(transform.forward * moveSpeed);
+    }
+
+    private void MoveInDirection(Vector3 velocity)
+    {
+        rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
+
+        if (cowboyAnimations != null)
+        {
+            cowboyAnimations.SetMovement(velocity);
+        }
     }
 
     Vector3 CalculateAvoidance(Vector3 desiredDirection)
